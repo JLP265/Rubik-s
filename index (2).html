@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Rubik's Cube</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body {
+display: flex;
+flex-direction: column;
+justify-content: flex-start;
+align-items: center;
+min-height: 100vh;
+padding-top: 100px;
+margin: 0;
+perspective: 1000px;
+background-color: #333;
+font-family: 'Inter', sans-serif;
+box-sizing: border-box;
+}
+.controls-list {
+color: #ccc;
+font-size: 1rem;
+text-align: center;
+margin-bottom: 25px;
+background: #222;
+padding: 15px 20px;
+border-radius: 8px;
+box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+position: relative;
+z-index: 10;
+transform: translateZ(250px);
+}
+.controls-list h4 {
+margin: 0 0 10px 0;
+color: white;
+font-weight: 600;
+font-size: 1.1rem;
+}
+.controls-list ul {
+list-style: none;
+padding: 0;
+margin: 0;
+display: grid;
+grid-template-columns: repeat(3, auto);
+gap: 8px 18px;
+}
+.controls-list li {
+text-align: center;
+}
+.controls-list li b {
+color: #fff;
+min-width: 60px;
+display: inline-block;
+}
+.cube-container {
+width: 300px;
+height: 300px;
+margin-top: 50px;
+}
+.cube {
+width: 300px;
+height: 300px;
+transform-style: preserve-3d;
+transform: rotateX(-20deg) rotateY(45deg);
+transition: transform 0.25s;
+}
+.face {
+position: absolute;
+width: 300px;
+height: 300px;
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+grid-template-rows: repeat(3, 1fr);
+gap: 10px;
+padding: 10px;
+box-sizing: border-box;
+background-color: black;
+}
+.front {
+transform: translateZ(150px);
+}
+.back {
+transform: rotateY(180deg) translateZ(150px);
+}
+.right {
+transform: rotateY(90deg) translateZ(150px);
+}
+.left {
+transform: rotateY(-90deg) translateZ(150px);
+}
+.top {
+transform: rotateX(90deg) translateZ(150px);
+}
+.bottom {
+transform: rotateX(-90deg) translateZ(150px);
+}
+.sticker {
+background-color: white;
+}
+.blue {
+background-color: blue;
+}
+.green {
+background-color: green;
+}
+.red {
+background-color: red;
+}
+.orange {
+background-color: orange;
+}
+.yellow {
+background-color: yellow;
+}
+.white {
+background-color: white;
+}
+.rotate-cw {
+transition: transform 0.5s ease-in-out !important;
+}
+</style>
+</head>
+<body>
+<div class="controls-list">
+<h4>Controls</h4>
+<ul>
+<li><b>View:</b> W/A/S/D</li>
+<li><b>Scramble:</b> E</li>
+<li><b>Reset:</b> R</li>
+<li><b>U/U':</b> u / i</li>
+<li><b>D/D':</b> j / k</li>
+<li><b>F/F':</b> f / g</li>
+<li><b>B/B':</b> b / v</li>
+<li><b>L/L':</b> l / ;</li>
+<li><b>R/R':</b> t / y</li>
+</ul>
+</div>
+<div class="cube-container">
+<div class="cube">
+<div class="face front">
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+</div>
+<div class="face back">
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+</div>
+<div class="face top">
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+</div>
+<div class="face bottom">
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+</div>
+<div class="face left">
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+</div>
+<div class="face right">
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+<div class="sticker"></div>
+</div>
+</div>
+</div>
+<script>
+const cube = document.querySelector('.cube');
+let rotX = -20;
+let rotY = 45;
+function updateCubeRotation() {
+cube.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+}
+const faces = {
+front: document.querySelectorAll('.face.front .sticker'),
+back: document.querySelectorAll('.face.back .sticker'),
+top: document.querySelectorAll('.face.top .sticker'),
+bottom: document.querySelectorAll('.face.bottom .sticker'),
+left: document.querySelectorAll('.face.left .sticker'),
+right: document.querySelectorAll('.face.right .sticker')
+};
+let cubeState = {};
+function initCubeState() {
+cubeState = {
+front:  ['red', 'red', 'red', 'red', 'red', 'red', 'red', 'red', 'red'],
+back:   ['orange', 'orange', 'orange', 'orange', 'orange', 'orange', 'orange', 'orange', 'orange'],
+top:    ['white', 'white', 'white', 'white', 'white', 'white', 'white', 'white', 'white'],
+bottom: ['yellow', 'yellow', 'yellow', 'yellow', 'yellow', 'yellow', 'yellow', 'yellow', 'yellow'],
+left:   ['green', 'green', 'green', 'green', 'green', 'green', 'green', 'green', 'green'],
+right:  ['blue', 'blue', 'blue', 'blue', 'blue', 'blue', 'blue', 'blue', 'blue']
+};
+}
+function renderCube() {
+for (const face of Object.keys(cubeState)) {
+if (faces[face]) {
+faces[face].forEach((sticker, index) => {
+sticker.className = `sticker ${cubeState[face][index]}`;
+});
+}
+}
+}
+function rotateFace(faceColors, clockwise = true) {
+const f = faceColors;
+if (clockwise) {
+return [f[6], f[3], f[0], f[7], f[4], f[1], f[8], f[5], f[2]];
+} else {
+return [f[2], f[5], f[8], f[1], f[4], f[7], f[0], f[3], f[6]];
+}
+}
+function turnU(render = true) {
+cubeState.top = rotateFace(cubeState.top, true);
+const temp = [...cubeState.front.slice(0, 3)];
+cubeState.front[0] = cubeState.left[0];
+cubeState.front[1] = cubeState.left[1];
+cubeState.front[2] = cubeState.left[2];
+cubeState.left[0] = cubeState.back[0];
+cubeState.left[1] = cubeState.back[1];
+cubeState.left[2] = cubeState.back[2];
+cubeState.back[0] = cubeState.right[0];
+cubeState.back[1] = cubeState.right[1];
+cubeState.back[2] = cubeState.right[2];
+cubeState.right[0] = temp[0];
+cubeState.right[1] = temp[1];
+cubeState.right[2] = temp[2];
+if (render) renderCube();
+}
+function turnUPrime(render = true) {
+cubeState.top = rotateFace(cubeState.top, false);
+const temp = [...cubeState.front.slice(0, 3)];
+cubeState.front[0] = cubeState.right[0];
+cubeState.front[1] = cubeState.right[1];
+cubeState.front[2] = cubeState.right[2];
+cubeState.right[0] = cubeState.back[0];
+cubeState.right[1] = cubeState.back[1];
+cubeState.right[2] = cubeState.back[2];
+cubeState.back[0] = cubeState.left[0];
+cubeState.back[1] = cubeState.left[1];
+cubeState.back[2] = cubeState.left[2];
+cubeState.left[0] = temp[0];
+cubeState.left[1] = temp[1];
+cubeState.left[2] = temp[2];
+if (render) renderCube();
+}
+function turnD(render = true) {
+cubeState.bottom = rotateFace(cubeState.bottom, true);
+const temp = [...cubeState.front.slice(6, 9)];
+cubeState.front[6] = cubeState.right[6];
+cubeState.front[7] = cubeState.right[7];
+cubeState.front[8] = cubeState.right[8];
+cubeState.right[6] = cubeState.back[6];
+cubeState.right[7] = cubeState.back[7];
+cubeState.right[8] = cubeState.back[8];
+cubeState.back[6] = cubeState.left[6];
+cubeState.back[7] = cubeState.left[7];
+cubeState.back[8] = cubeState.left[8];
+cubeState.left[6] = temp[0];
+cubeState.left[7] = temp[1];
+cubeState.left[8] = temp[2];
+if (render) renderCube();
+}
+function turnDPrime(render = true) {
+cubeState.bottom = rotateFace(cubeState.bottom, false);
+const temp = [...cubeState.front.slice(6, 9)];
+cubeState.front[6] = cubeState.left[6];
+cubeState.front[7] = cubeState.left[7];
+cubeState.front[8] = cubeState.left[8];
+cubeState.left[6] = cubeState.back[6];
+cubeState.left[7] = cubeState.back[7];
+cubeState.left[8] = cubeState.back[8];
+cubeState.back[6] = cubeState.right[6];
+cubeState.back[7] = cubeState.right[7];
+cubeState.back[8] = cubeState.right[8];
+cubeState.right[6] = temp[0];
+cubeState.right[7] = temp[1];
+cubeState.right[8] = temp[2];
+if (render) renderCube();
+}
+function turnF(render = true) {
+cubeState.front = rotateFace(cubeState.front, true);
+const temp = [cubeState.top[6], cubeState.top[7], cubeState.top[8]];
+cubeState.top[6] = cubeState.left[8];
+cubeState.top[7] = cubeState.left[5];
+cubeState.top[8] = cubeState.left[2];
+cubeState.left[8] = cubeState.bottom[2];
+cubeState.left[5] = cubeState.bottom[1];
+cubeState.left[2] = cubeState.bottom[0];
+cubeState.bottom[2] = cubeState.right[6];
+cubeState.bottom[1] = cubeState.right[3];
+cubeState.bottom[0] = cubeState.right[0];
+cubeState.right[6] = temp[2];
+cubeState.right[3] = temp[1];
+cubeState.right[0] = temp[0];
+if (render) renderCube();
+}
+function turnFPrime(render = true) {
+cubeState.front = rotateFace(cubeState.front, false);
+const temp = [cubeState.top[6], cubeState.top[7], cubeState.top[8]];
+cubeState.top[6] = cubeState.right[0];
+cubeState.top[7] = cubeState.right[3];
+cubeState.top[8] = cubeState.right[6];
+cubeState.right[0] = cubeState.bottom[0];
+cubeState.right[3] = cubeState.bottom[1];
+cubeState.right[6] = cubeState.bottom[2];
+cubeState.bottom[0] = cubeState.left[2];
+cubeState.bottom[1] = cubeState.left[5];
+cubeState.bottom[2] = cubeState.left[8];
+cubeState.left[2] = temp[2];
+cubeState.left[5] = temp[1];
+cubeState.left[8] = temp[0];
+if (render) renderCube();
+}
+function turnB(render = true) {
+cubeState.back = rotateFace(cubeState.back, true);
+const temp = [cubeState.top[0], cubeState.top[1], cubeState.top[2]];
+cubeState.top[0] = cubeState.right[2];
+cubeState.top[1] = cubeState.right[5];
+cubeState.top[2] = cubeState.right[8];
+cubeState.right[2] = cubeState.bottom[8];
+cubeState.right[5] = cubeState.bottom[7];
+cubeState.right[8] = cubeState.bottom[6];
+cubeState.bottom[8] = cubeState.left[6];
+cubeState.bottom[7] = cubeState.left[3];
+cubeState.bottom[6] = cubeState.left[0];
+cubeState.left[6] = temp[2];
+cubeState.left[3] = temp[1];
+cubeState.left[0] = temp[0];
+if (render) renderCube();
+}
+function turnBPrime(render = true) {
+cubeState.back = rotateFace(cubeState.back, false);
+const temp = [cubeState.top[0], cubeState.top[1], cubeState.top[2]];
+cubeState.top[0] = cubeState.left[0];
+cubeState.top[1] = cubeState.left[3];
+cubeState.top[2] = cubeState.left[6];
+cubeState.left[0] = cubeState.bottom[6];
+cubeState.left[3] = cubeState.bottom[7];
+cubeState.left[6] = cubeState.bottom[8];
+cubeState.bottom[6] = cubeState.right[8];
+cubeState.bottom[7] = cubeState.right[5];
+cubeState.bottom[8] = cubeState.right[2];
+cubeState.right[8] = temp[2];
+cubeState.right[5] = temp[1];
+cubeState.right[2] = temp[0];
+if (render) renderCube();
+}
+function turnL(render = true) {
+cubeState.left = rotateFace(cubeState.left, true);
+const temp = [cubeState.top[0], cubeState.top[3], cubeState.top[6]];
+cubeState.top[0] = cubeState.back[8];
+cubeState.top[3] = cubeState.back[5];
+cubeState.top[6] = cubeState.back[2];
+cubeState.back[8] = cubeState.bottom[0];
+cubeState.back[5] = cubeState.bottom[3];
+cubeState.back[2] = cubeState.bottom[6];
+cubeState.bottom[0] = cubeState.front[0];
+cubeState.bottom[3] = cubeState.front[3];
+cubeState.bottom[6] = cubeState.front[6];
+cubeState.front[0] = temp[0];
+cubeState.front[3] = temp[1];
+cubeState.front[6] = temp[2];
+if (render) renderCube();
+}
+function turnLPrime(render = true) {
+cubeState.left = rotateFace(cubeState.left, false);
+const temp = [cubeState.top[0], cubeState.top[3], cubeState.top[6]];
+cubeState.top[0] = cubeState.front[0];
+cubeState.top[3] = cubeState.front[3];
+cubeState.top[6] = cubeState.front[6];
+cubeState.front[0] = cubeState.bottom[0];
+cubeState.front[3] = cubeState.bottom[3];
+cubeState.front[6] = cubeState.bottom[6];
+cubeState.bottom[0] = cubeState.back[8];
+cubeState.bottom[3] = cubeState.back[5];
+cubeState.bottom[6] = cubeState.back[2];
+cubeState.back[8] = temp[0];
+cubeState.back[5] = temp[1];
+cubeState.back[2] = temp[2];
+if (render) renderCube();
+}
+function turnR(render = true) {
+cubeState.right = rotateFace(cubeState.right, true);
+const temp = [cubeState.top[2], cubeState.top[5], cubeState.top[8]];
+cubeState.top[2] = cubeState.front[2];
+cubeState.top[5] = cubeState.front[5];
+cubeState.top[8] = cubeState.front[8];
+cubeState.front[2] = cubeState.bottom[2];
+cubeState.front[5] = cubeState.bottom[5];
+cubeState.front[8] = cubeState.bottom[8];
+cubeState.bottom[2] = cubeState.back[6];
+cubeState.bottom[5] = cubeState.back[3];
+cubeState.bottom[8] = cubeState.back[0];
+cubeState.back[6] = temp[0];
+cubeState.back[3] = temp[1];
+cubeState.back[0] = temp[2];
+if (render) renderCube();
+}
+function turnRPrime(render = true) {
+cubeState.right = rotateFace(cubeState.right, false);
+const temp = [cubeState.top[2], cubeState.top[5], cubeState.top[8]];
+cubeState.top[2] = cubeState.back[6];
+cubeState.top[5] = cubeState.back[3];
+cubeState.top[8] = cubeState.back[0];
+cubeState.back[6] = cubeState.bottom[2];
+cubeState.back[3] = cubeState.bottom[5];
+cubeState.back[0] = cubeState.bottom[8];
+cubeState.bottom[2] = cubeState.front[2];
+cubeState.bottom[5] = cubeState.front[5];
+cubeState.bottom[8] = cubeState.front[8];
+cubeState.front[2] = temp[0];
+cubeState.front[5] = temp[1];
+cubeState.front[8] = temp[2];
+if (render) renderCube();
+}
+const allMoves = [
+turnU, turnUPrime, turnD, turnDPrime,
+turnL, turnLPrime, turnR, turnRPrime,
+turnF, turnFPrime, turnB, turnBPrime
+];
+function scramble() {
+for (let i = 0; i < 25; i++) {
+const randomMove = allMoves[Math.floor(Math.random() * allMoves.length)];
+randomMove(false);
+}
+renderCube();
+}
+document.addEventListener('keydown', (e) => {
+if (e.key === 'w') {
+rotX += 15;
+} else if (e.key === 's') {
+rotX -= 15;
+} else if (e.key === 'a') {
+rotY -= 15;
+} else if (e.key === 'd') {
+rotY += 15;
+}
+if (e.key === 'e') {
+scramble();
+}
+if (e.key === 'r') {
+initCubeState();
+renderCube();
+}
+if (e.key === 'u') turnU();
+if (e.key === 'i') turnUPrime();
+if (e.key === 'j') turnD();
+if (e.key === 'k') turnDPrime();
+if (e.key === 'f') turnF();
+if (e.key === 'g') turnFPrime();
+if (e.key === 't') turnR();
+if (e.key === 'y') turnRPrime();
+if (e.key === 'l') turnL();
+if (e.key === ';') turnLPrime();
+if (e.key === 'b') turnB();
+if (e.key === 'v') turnBPrime();
+updateCubeRotation();
+});
+initCubeState();
+renderCube();
+</script>
+</body>
+</html>
